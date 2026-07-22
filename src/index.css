@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #f8f9ff;
+  color: #0b1c30;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom utility classes for Figma-specific styling */
+@layer components {
+  .content-stretch {
+    @apply w-full h-full;
+  }
+
+  .truncate-text {
+    @apply line-clamp-3;
+  }
+
+  .headline-xl {
+    @apply text-2xl font-extrabold text-primary-dark tracking-tight;
+  }
+
+  .headline-lg {
+    @apply text-xl font-bold text-primary-dark;
+  }
+
+  .body-base {
+    @apply text-base font-normal text-secondary;
+  }
+
+  .label-sm {
+    @apply text-xs font-semibold uppercase text-primary tracking-wide;
+  }
+}
+
+/* Smooth transitions */
+a {
+  @apply transition-colors duration-200;
+}
+
+button {
+  @apply transition-all duration-200;
+}
+
+img {
+  @apply max-w-full h-auto;
+}
