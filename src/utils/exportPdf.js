@@ -5,8 +5,9 @@ export const generatePDF = async (elementId, filename = 'report.pdf') => {
   const element = document.getElementById(elementId);
   
   if (!element) {
-    console.error(`Element with id ${elementId} not found.`);
-    return;
+    const errorMsg = `Element with id "${elementId}" not found.`;
+    console.error(errorMsg);
+    throw new Error(errorMsg);
   }
 
   try {
@@ -35,5 +36,6 @@ export const generatePDF = async (elementId, filename = 'report.pdf') => {
     
   } catch (error) {
     console.error('Failed to generate PDF:', error);
+    throw error;
   }
 };
