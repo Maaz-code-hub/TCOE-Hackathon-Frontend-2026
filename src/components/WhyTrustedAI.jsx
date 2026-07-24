@@ -13,8 +13,7 @@ const reasons = [
     title: 'Trusted AI',
     description: 'Cross-validated geospatial intelligence that checks multiple sensor types against ground truth to eliminate hallucinations and sensor noise.',
     status: 'VALIDATED',
-    statusColor: 'text-primary',
-    highlighted: true,
+    statusColor: 'text-primary-dark',
   },
   {
     icon: '🔍',
@@ -22,6 +21,7 @@ const reasons = [
     description: 'Every prediction is backed by a lineage of evidence. We show the \'why\' behind every signal so you can defend your decisions to stakeholders.',
     status: 'AUDIT READY',
     statusColor: 'text-primary-dark',
+    
   },
 ]
 

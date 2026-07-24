@@ -1,21 +1,28 @@
 export default function Card({ icon, title, description, status, statusColor, highlighted }) {
   return (
-    <div className={`relative rounded-md overflow-hidden transition-all ${
-      highlighted 
-        ? 'border-2 border-primary bg-white shadow-elevation-lg' 
-        : 'border border-border bg-bg-light'
-    }`}>
+    <div className={`group relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer transform hover:-translate-y-3 hover:shadow-2xl hover:shadow-blue-200/60 ${
+      highlighted
+      ? 'border-2 border-primary bg-white'
+      : 'border border-slate-200 bg-white hover:border-blue-300'
+      }`}
+      >
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+      <div className="absolute -top-24 -left-24 h-60 w-60 rounded-full bg-blue-400/15 blur-3xl group-hover:translate-x-20 group-hover:translate-y-20 transition-all duration-700"></div>
+      </div>
+      <div className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-blue-300 transition-all duration-500"></div>
+      
       {/* Content */}
-      <div className="p-8 flex flex-col gap-4">
-        {/* Icon */}
-        <div className={`w-12 h-12 rounded-sm flex items-center justify-center text-2xl ${
-          highlighted ? 'bg-primary-lighter' : 'bg-primary-lighter'
-        }`}>
+      <div className="relative z-10 p-8 flex flex-col gap-4 transition-all duration-500 group-hover:-translate-y-1">
+       
+      {/* Icon */}
+        <div className="w-14 h-14 rounded-xl bg-blue-50 flex items-center justify-center text-2xl transition-all duration-500 group-hover:scale-125 group-hover:rotate-12">
           {icon}
         </div>
 
         {/* Title */}
-        <h3 className={`text-2xl font-bold ${highlighted ? 'text-primary' : 'text-primary-dark'}`}>
+        <h3 className={`text-2xl font-bold transition-all duration-300 group-hover:text-blue-600 ${
+            highlighted ? "text-primary" : "text-primary-dark"
+        }`}>
           {title}
         </h3>
 
@@ -29,19 +36,13 @@ export default function Card({ icon, title, description, status, statusColor, hi
 
         {/* Status Footer */}
         <div className="flex items-center justify-between">
-          <span className={`text-xs font-semibold uppercase tracking-wider ${statusColor}`}>
+          <span className={`text-xs font-semibold uppercase tracking-wider transition-all duration-300 group-hover:tracking-[0.25em] ${statusColor}`}>
             {status}
           </span>
           <div className="w-5 h-5 rounded-full bg-gray-200" />
         </div>
       </div>
 
-      {/* Highlighted Badge */}
-      {highlighted && (
-        <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-primary text-white text-xs font-semibold uppercase tracking-wider px-4 py-1 rounded-full">
-          The Trusted Choice
-        </div>
-      )}
     </div>
   )
 }

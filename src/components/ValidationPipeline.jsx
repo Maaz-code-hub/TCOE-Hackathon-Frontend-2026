@@ -13,7 +13,7 @@ const workflowSteps = [
     number: '03',
     title: 'Trust Scoring',
     description: 'Calculating\nconfidence\nintervals per pixel.',
-    highlighted: true,
+  
   },
   {
     number: '04',
@@ -45,21 +45,33 @@ export default function ValidationPipeline() {
         <div className="flex flex-wrap items-center justify-between gap-6 lg:gap-2">
           {workflowSteps.map((step, index) => (
             <div key={index} className="flex items-center gap-6 lg:gap-2 flex-1 min-w-max">
+
               {/* Step Card */}
-              <div className={`w-44 px-6 py-6 rounded-md border transition-all ${
-                step.highlighted
-                  ? 'bg-primary text-white border-primary shadow-elevation-lg scale-110'
-                  : 'bg-bg-light border-border'
-              }`}>
-                <p className={`text-xs font-semibold mb-3 opacity-70 ${step.highlighted ? 'text-white' : 'text-secondary-light'}`}>
+              <div className="
+group
+w-44
+px-6
+py-6
+rounded-2xl
+bg-white/80
+backdrop-blur-md
+border
+border-slate-200
+transition-all
+duration-500
+hover:-translate-y-3
+hover:bg-slate-900
+hover:border-cyan-400
+hover:shadow-[0_0_40px_rgba(34,211,238,0.4)]
+cursor-pointer
+">
+                <p className="text-xs font-semibold mb-3 text-slate-400 group-hover:text-cyan-400 transition-colors">
                   {step.number}
                 </p>
-                <h3 className={`text-lg font-semibold mb-3 ${step.highlighted ? 'text-white' : 'text-primary-dark'}`}>
+               <h3 className="text-lg font-semibold mb-3 text-slate-900 group-hover:text-cyan-600 transition-colors">
                   {step.title}
                 </h3>
-                <p className={`text-sm whitespace-pre-line leading-relaxed ${
-                  step.highlighted ? 'text-white opacity-90' : 'text-secondary'
-                }`}>
+                <p className="text-sm whitespace-pre-line leading-relaxed text-slate-500 group-hover:text-white transition-colors">
                   {step.description}
                 </p>
               </div>
