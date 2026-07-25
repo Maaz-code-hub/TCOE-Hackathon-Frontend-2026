@@ -3,7 +3,7 @@ import EarthGlobe from './ui/EarthGlobe'
 export default function Hero() {
 
   return (
-    <section className="relative pt-32 pb-24 px-10 overflow-hidden bg-gradient-to-br from-slate-50 to-white">
+    <section className="relative pt-32 pb-24 px-10 overflow-hidden bg-transparent">
 
       {/* Decorative Background Blur */}
 

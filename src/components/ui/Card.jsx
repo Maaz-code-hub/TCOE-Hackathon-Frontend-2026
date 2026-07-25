@@ -2,8 +2,8 @@ export default function Card({ icon, title, description, status, statusColor, hi
   return (
     <div className={`group relative overflow-hidden rounded-2xl transition-all duration-500 cursor-pointer transform hover:-translate-y-3 hover:shadow-2xl hover:shadow-blue-200/60 ${
       highlighted
-      ? 'border-2 border-primary bg-white'
-      : 'border border-slate-200 bg-white hover:border-blue-300'
+      ? 'border-2 border-primary bg-white/90 backdrop-blur-md'
+      : 'border border-slate-200 bg-white/80 backdrop-blur-md hover:border-blue-300'
       }`}
       >
       <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">

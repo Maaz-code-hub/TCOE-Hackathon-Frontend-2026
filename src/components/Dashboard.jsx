@@ -1,6 +1,6 @@
 export default function Dashboard() {
   return (
-    <section className="py-24 px-10 bg-bg-light">
+    <section className="py-24 px-10 bg-transparent">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">

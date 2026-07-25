@@ -29,7 +29,7 @@ const workflowSteps = [
 
 export default function ValidationPipeline() {
   return (
-    <section className="py-24 px-10 bg-bg-lighter">
+    <section className="py-24 px-10 bg-transparent">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-16">

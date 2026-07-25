@@ -1,7 +1,7 @@
 export default function FinalCTA() {
   return (
-    <section className="py-32 px-10 bg-gradient-to-br from-slate-900 to-slate-950 text-white">
-      <div className="max-w-4xl mx-auto text-center">
+    <section className="py-24 px-10 bg-transparent">
+      <div className="max-w-4xl mx-auto text-center bg-slate-900/90 text-white rounded-3xl p-12 lg:p-16 backdrop-blur-md shadow-2xl border border-slate-800/60">
         {/* Heading */}
         <h2 className="text-5xl lg:text-6xl font-extrabold mb-6 leading-tight">
           Make Decisions You Can Trust

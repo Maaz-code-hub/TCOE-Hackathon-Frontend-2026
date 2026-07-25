@@ -33,7 +33,7 @@ const features = [
 
 export default function Features() {
   return (
-    <section className="py-24 px-10 bg-white">
+    <section className="py-24 px-10 bg-transparent">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-12 mb-16">
@@ -58,7 +58,7 @@ export default function Features() {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="p-6 rounded-md border border-border bg-bg-light hover:shadow-elevation-sm transition-all hover:border-primary/30"
+              className="p-6 rounded-md border border-border bg-white/80 backdrop-blur-md hover:shadow-elevation-sm transition-all hover:border-primary/30"
             >
               {/* Icon */}
               <div className="w-10 h-10 rounded-sm bg-primary-lighter flex items-center justify-center text-2xl mb-4">

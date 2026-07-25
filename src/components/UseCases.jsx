@@ -23,7 +23,7 @@ const useCases = [
 
 export default function UseCases() {
   return (
-    <section className="py-24 px-10 bg-white">
+    <section className="py-24 px-10 bg-transparent">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">
@@ -38,7 +38,7 @@ export default function UseCases() {
         {/* Case Studies Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {useCases.map((useCase, index) => (
-            <div key={index} className="group rounded-md border border-border overflow-hidden bg-white hover:shadow-elevation-md transition-all">
+            <div key={index} className="group rounded-md border border-border overflow-hidden bg-white/80 backdrop-blur-md hover:shadow-elevation-md transition-all">
               {/* Image Placeholder */}
               <div className="h-44 bg-gradient-to-br from-slate-200 to-slate-300 relative overflow-hidden group-hover:opacity-90 transition-opacity flex items-center justify-center">
                 <span className="text-4xl">{useCase.icon}</span>

@@ -27,7 +27,7 @@ const reasons = [
 
 export default function WhyTrustedAI() {
   return (
-    <section className="py-24 px-10 bg-white">
+    <section className="py-24 px-10 bg-transparent">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-16">

@@ -1,21 +1,20 @@
 import { useEffect, useRef, memo } from 'react';
 
-
 const TWO_PI = Math.PI * 2;
 
 const DotField = memo(({
-  dotRadius = 1.5,
+  dotRadius = 3.5,
   dotSpacing = 14,
-  cursorRadius = 500,
-  cursorForce = 0.1,
+  cursorRadius = 250,
+  cursorForce = 0.8,
   bulgeOnly = true,
-  bulgeStrength = 67,
-  glowRadius = 160,
-  sparkle = false,
+  bulgeStrength = 110,
+  glowRadius = 140,
+  sparkle = true,
   waveAmplitude = 0,
-  gradientFrom = 'rgba(168, 85, 247, 0.35)',
-  gradientTo = 'rgba(180, 151, 207, 0.25)',
-  glowColor = '#120F17',
+  gradientFrom = 'rgba(30, 0, 99, 0.45)',
+  gradientTo = 'rgba(100, 116, 139, 0.35)',
+  glowColor = 'rgba(205, 211, 218, 0.7)',
   ...rest
 }) => {
   const canvasRef = useRef(null);
@@ -24,7 +23,7 @@ const DotField = memo(({
   const dotsRef = useRef([]);
   const mouseRef = useRef({ x: -9999, y: -9999, prevX: -9999, prevY: -9999, speed: 0 });
   const rafRef = useRef(null);
-  const sizeRef = useRef({ w: 0, h: 0, offsetX: 0, offsetY: 0 });
+  const sizeRef = useRef({ w: 0, h: 0 });
   const glowOpacity = useRef(0);
   const engagement = useRef(0);
   const propsRef = useRef({});
@@ -42,13 +41,15 @@ const DotField = memo(({
 
     function resize() {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(doResize, 100);
+      resizeTimer = setTimeout(doResize, 60);
     }
 
     function doResize() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const rect = parent.getBoundingClientRect();
+      const w = Math.max(rect.width || 0, window.innerWidth || 300);
+      const h = Math.max(rect.height || 0, window.innerHeight || 300);
 
       canvas.width = w * dpr;
       canvas.height = h * dpr;
@@ -56,13 +57,7 @@ const DotField = memo(({
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      sizeRef.current = {
-        w,
-        h,
-        offsetX: rect.left + window.scrollX,
-        offsetY: rect.top + window.scrollY,
-      };
-
+      sizeRef.current = { w, h };
       buildDots(w, h);
     }
 
@@ -87,9 +82,12 @@ const DotField = memo(({
     }
 
     function onMouseMove(e) {
-      const s = sizeRef.current;
-      mouseRef.current.x = e.pageX - s.offsetX;
-      mouseRef.current.y = e.pageY - s.offsetY;
+      if (!canvasRef.current) return;
+      const rect = canvasRef.current.getBoundingClientRect();
+      const offsetX = rect.left + window.scrollX;
+      const offsetY = rect.top + window.scrollY;
+      mouseRef.current.x = e.pageX - offsetX;
+      mouseRef.current.y = e.pageY - offsetY;
     }
 
     function updateMouseSpeed() {
@@ -116,7 +114,7 @@ const DotField = memo(({
       const len = dots.length;
       const t = frameCount * 0.02;
 
-      const targetEngagement = Math.min(m.speed / 5, 1);
+      const targetEngagement = Math.max(0.35, Math.min(m.speed / 5, 1));
       engagement.current += (targetEngagement - engagement.current) * 0.06;
       if (engagement.current < 0.001) engagement.current = 0;
       const eng = engagement.current;
@@ -155,17 +153,17 @@ const DotField = memo(({
             const t = 1 - dist / cr;
             const push = t * t * p.bulgeStrength * eng;
             const angle = Math.atan2(dy, dx);
-            d.sx += (d.ax - Math.cos(angle) * push - d.sx) * 0.15;
-            d.sy += (d.ay - Math.sin(angle) * push - d.sy) * 0.15;
+            d.sx += (d.ax - Math.cos(angle) * push - d.sx) * 0.75;
+            d.sy += (d.ay - Math.sin(angle) * push - d.sy) * 0.75;
           } else {
             const angle = Math.atan2(dy, dx);
-            const move = (500 / dist) * (m.speed * p.cursorForce);
+            const move = (500 / Math.max(dist, 1)) * (m.speed * p.cursorForce + 0.1);
             d.vx += Math.cos(angle) * -move;
             d.vy += Math.sin(angle) * -move;
           }
         } else if (isBulge) {
-          d.sx += (d.ax - d.sx) * 0.1;
-          d.sy += (d.ay - d.sy) * 0.1;
+          d.sx += (d.ax - d.sx) * 0.75;
+          d.sy += (d.ay - d.sy) * 0.75;
         }
 
         if (!isBulge) {
@@ -205,6 +203,14 @@ const DotField = memo(({
     }
 
     doResize();
+
+    const resizeObserver = new ResizeObserver(() => {
+      doResize();
+    });
+    if (canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
+
     window.addEventListener('resize', resize);
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     rafRef.current = requestAnimationFrame(tick);
@@ -218,10 +224,11 @@ const DotField = memo(({
       cancelAnimationFrame(rafRef.current);
       clearInterval(speedInterval);
       clearTimeout(resizeTimer);
+      resizeObserver.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMouseMove);
     };
-    
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -229,14 +236,16 @@ const DotField = memo(({
   }, [dotRadius, dotSpacing]);
 
   return (
-    <div className="dot-field-container" {...rest}>
+    <div className="w-full h-full relative pointer-events-auto" {...rest}>
       <canvas
         ref={canvasRef}
+        className="pointer-events-auto"
         style={{
           position: 'absolute',
           inset: 0,
           width: '100%',
           height: '100%',
+          pointerEvents: 'auto',
         }}
       />
       <svg

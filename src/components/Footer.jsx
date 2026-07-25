@@ -15,7 +15,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="bg-bg-lighter border-t border-border">
+    <footer className="bg-slate-50/70 backdrop-blur-md border-t border-slate-200">
       {/* Main Footer Content */}
       <div className="px-10 py-12">
         <div className="max-w-7xl mx-auto">
