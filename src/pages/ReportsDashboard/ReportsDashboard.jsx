@@ -146,7 +146,12 @@ function isDateInInclusiveRange(rowDate, startStr, endStr) {
   if (!startStr && !endStr) return true;
 
   const parsedRowDate = new Date(rowDate);
-  if (isNaN(parsedRowDate.getTime())) return true;
+  if (isNaN(parsedRowDate.getTime())) {
+    if (typeof console !== 'undefined' && console.warn) {
+      console.warn(`[ReportsDashboard] Invalid or unparseable date encountered in row data: "${rowDate}". Including in default view.`);
+    }
+    return true;
+  }
 
   if (startStr) {
     const start = new Date(`${startStr}T00:00:00`);
@@ -215,6 +220,7 @@ export default function ReportsDashboard({
   const [tempStartDate, setTempStartDate] = useState('2024-07-18');
   const [tempEndDate, setTempEndDate] = useState('2024-07-20');
   const [isDatePopoverOpen, setIsDatePopoverOpen] = useState(false);
+  const [dateValidationError, setDateValidationError] = useState(null);
   const dateDropdownRef = useRef(null);
 
   // Export loading and error states
@@ -284,7 +290,7 @@ export default function ReportsDashboard({
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedStatus, startDate, endDate]);
+  }, [rows, selectedStatus, startDate, endDate]);
 
   // Clickaway listener and escape key handler for Date Range popover
   useEffect(() => {
@@ -372,9 +378,12 @@ export default function ReportsDashboard({
   const showingEnd = filteredRows.length === 0 ? 0 : Math.min(startIndex + visibleRows.length, filteredRows.length);
 
   const handleExportPDF = async () => {
+    setIsDropdownOpen(false);
+    setIsDatePopoverOpen(false);
     setExportError(null);
     setExportingId('dashboard-pdf');
     try {
+      await new Promise((resolve) => setTimeout(resolve, 100));
       await exportPdf('reports-dashboard-main', 'SentinAI_Reports_Dashboard.pdf');
     } catch (err) {
       setExportError(err?.message || 'Failed to export dashboard PDF. Please try again.');
@@ -384,6 +393,8 @@ export default function ReportsDashboard({
   };
 
   const handleDownloadJson = async () => {
+    setIsDropdownOpen(false);
+    setIsDatePopoverOpen(false);
     setExportError(null);
     setExportingId('dashboard-json');
     try {
@@ -489,10 +500,11 @@ export default function ReportsDashboard({
                 if (!isDatePopoverOpen) {
                   setTempStartDate(startDate);
                   setTempEndDate(endDate);
+                  setDateValidationError(null);
                 }
                 setIsDatePopoverOpen((open) => !open);
               }}
-              className="flex items-center gap-2.5 rounded-xl border border-[#c6c6cd] bg-white px-4 py-2.5 text-[14px] font-medium text-[#0b1c30] shadow-sm transition-all duration-150 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2"
+              className="flex items-center gap-2.5 rounded-lg border border-[#c6c6cd] bg-white px-4 py-2.5 text-[14px] font-medium text-[#0b1c30] shadow-sm transition-all duration-150 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2"
             >
               <span className="text-slate-500">📅</span>
               <span>{formatDateDisplay(startDate, endDate)}</span>
@@ -502,10 +514,20 @@ export default function ReportsDashboard({
             {isDatePopoverOpen && (
               <div
                 role="dialog"
-                aria-label="Custom Date Range Picker"
-                className="absolute right-0 z-30 mt-2 w-72 origin-top-right rounded-2xl border border-[#c6c6cd]/80 bg-white p-4 shadow-xl ring-1 ring-black/5 backdrop-blur-sm transition-all animate-in fade-in-50 zoom-in-95"
+                aria-modal="true"
+                aria-labelledby="date-popover-heading"
+                tabIndex={-1}
+                className="absolute right-0 z-30 mt-2 w-72 origin-top-right rounded-xl border border-[#c6c6cd]/80 bg-white p-4 shadow-xl ring-1 ring-black/5 backdrop-blur-sm transition-all animate-in fade-in-50 zoom-in-95 focus:outline-none"
               >
-                <div className="text-[14px] font-semibold text-[#0b1c30]">Filter by Date Range</div>
+                <div id="date-popover-heading" className="text-[14px] font-semibold text-[#0b1c30]">Filter by Date Range</div>
+                
+                {dateValidationError && (
+                  <div className="mt-2.5 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-medium text-rose-800" role="alert">
+                    <span>⚠️</span>
+                    <span>{dateValidationError}</span>
+                  </div>
+                )}
+
                 <div className="mt-3 space-y-3">
                   <div>
                     <label className="block text-[12px] font-medium text-[#45464d]" htmlFor="start-date-input">
@@ -515,7 +537,10 @@ export default function ReportsDashboard({
                       id="start-date-input"
                       type="date"
                       value={tempStartDate}
-                      onChange={(e) => setTempStartDate(e.target.value)}
+                      onChange={(e) => {
+                        setTempStartDate(e.target.value);
+                        setDateValidationError(null);
+                      }}
                       className="mt-1 w-full rounded-lg border border-[#c6c6cd] bg-white px-3 py-2 text-[13px] text-[#0b1c30] shadow-sm outline-none transition-colors focus:border-slate-950 focus:ring-1 focus:ring-slate-950"
                     />
                   </div>
@@ -527,7 +552,10 @@ export default function ReportsDashboard({
                       id="end-date-input"
                       type="date"
                       value={tempEndDate}
-                      onChange={(e) => setTempEndDate(e.target.value)}
+                      onChange={(e) => {
+                        setTempEndDate(e.target.value);
+                        setDateValidationError(null);
+                      }}
                       className="mt-1 w-full rounded-lg border border-[#c6c6cd] bg-white px-3 py-2 text-[13px] text-[#0b1c30] shadow-sm outline-none transition-colors focus:border-slate-950 focus:ring-1 focus:ring-slate-950"
                     />
                   </div>
@@ -540,6 +568,7 @@ export default function ReportsDashboard({
                       setTempEndDate('');
                       setStartDate('');
                       setEndDate('');
+                      setDateValidationError(null);
                       setIsDatePopoverOpen(false);
                     }}
                     className="rounded-lg px-3 py-1.5 text-[12px] font-semibold text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950"
@@ -549,6 +578,11 @@ export default function ReportsDashboard({
                   <button
                     type="button"
                     onClick={() => {
+                      if (tempStartDate && tempEndDate && new Date(`${tempStartDate}T00:00:00`) > new Date(`${tempEndDate}T23:59:59`)) {
+                        setDateValidationError('Start date cannot be after end date.');
+                        return;
+                      }
+                      setDateValidationError(null);
                       setStartDate(tempStartDate);
                       setEndDate(tempEndDate);
                       setIsDatePopoverOpen(false);
@@ -578,7 +612,7 @@ export default function ReportsDashboard({
                   setIsDropdownOpen(true);
                 }
               }}
-              className="flex items-center gap-2.5 rounded-xl border border-[#c6c6cd] bg-white px-4 py-2.5 text-[14px] font-medium text-[#0b1c30] shadow-sm transition-all duration-150 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2"
+              className="flex items-center gap-2.5 rounded-lg border border-[#c6c6cd] bg-white px-4 py-2.5 text-[14px] font-medium text-[#0b1c30] shadow-sm transition-all duration-150 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2"
             >
               <span className="text-slate-500">☰</span>
               <span>{selectedStatus === 'All' ? 'All Statuses' : selectedStatus}</span>
@@ -590,7 +624,7 @@ export default function ReportsDashboard({
                 id="status-filter-menu"
                 role="menu"
                 aria-label="Status filter options"
-                className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-2xl border border-[#c6c6cd]/80 bg-white p-1.5 shadow-xl ring-1 ring-black/5 backdrop-blur-sm transition-all animate-in fade-in-50 zoom-in-95"
+                className="absolute right-0 z-30 mt-2 w-56 origin-top-right rounded-xl border border-[#c6c6cd]/80 bg-white p-1.5 shadow-xl ring-1 ring-black/5 backdrop-blur-sm transition-all animate-in fade-in-50 zoom-in-95"
               >
                 <div className="space-y-1">
                   {statusOptions.map((statusOption, index) => {
@@ -606,13 +640,12 @@ export default function ReportsDashboard({
                           setSelectedStatus(statusOption);
                           setIsDropdownOpen(false);
                         }}
-                        className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-[14px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 ${
-                          isSelected
-                            ? 'bg-slate-100/90 font-semibold text-slate-900'
+                        className={`flex w-full items-center justify-between rounded-lg px-3.5 py-2.5 text-left text-[14px] font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 ${isSelected
+                            ? 'bg-slate-100/90 font-semibold text-[#0b1c30]'
                             : isActive
-                            ? 'bg-slate-100/60 text-slate-900'
-                            : 'text-[#45464d] hover:bg-slate-50 hover:text-slate-900'
-                        }`}
+                              ? 'bg-slate-100/60 text-[#0b1c30]'
+                              : 'text-[#45464d] hover:bg-slate-50 hover:text-[#0b1c30]'
+                          }`}
                       >
                         <span>{statusOption === 'All' ? 'All Statuses' : statusOption}</span>
                         {isSelected && <CheckIcon className="ml-2 h-4 w-4 shrink-0 text-slate-900" />}
@@ -637,7 +670,7 @@ export default function ReportsDashboard({
               </>
             ) : (
               <>
-                <DownloadIcon />
+                <DocumentIcon />
                 <span>Export PDF</span>
               </>
             )}
@@ -646,42 +679,42 @@ export default function ReportsDashboard({
       </div>
 
       <div className="mt-8 grid gap-4 lg:grid-cols-4">
-        <div className="rounded-[12px] border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+        <div className="rounded-xl border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.6px] text-[#45464d]">Total Reports</div>
           <div className="mt-4 flex items-end gap-3">
             <div className="text-[48px] font-bold tracking-[-0.96px] text-[#0b1c30]">
-              {isLoading ? <div className="h-12 w-20 animate-pulse rounded bg-slate-200" /> : summaryMetrics.totalReports.toLocaleString()}
+              {isLoading ? <div className="h-12 w-20 animate-pulse rounded-lg bg-slate-200" /> : summaryMetrics.totalReports.toLocaleString()}
             </div>
             {!isLoading && <div className="pb-1 text-[14px] font-bold text-emerald-600">{summaryMetrics.completedPercentage}</div>}
           </div>
         </div>
-        <div className="rounded-[12px] border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+        <div className="rounded-xl border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.6px] text-[#45464d]">Avg Trust Score</div>
           <div className="mt-4 flex items-end gap-3">
             <div className="text-[48px] font-bold tracking-[-0.96px] text-[#0b1c30]">
-              {isLoading ? <div className="h-12 w-24 animate-pulse rounded bg-slate-200" /> : summaryMetrics.avgTrustScore}
+              {isLoading ? <div className="h-12 w-24 animate-pulse rounded-lg bg-slate-200" /> : summaryMetrics.avgTrustScore}
             </div>
-            {!isLoading && <div className="pb-1 text-[14px] font-semibold text-slate-900">{summaryMetrics.trustLabel}</div>}
+            {!isLoading && <div className="pb-1 text-[14px] font-semibold text-[#0b1c30]">{summaryMetrics.trustLabel}</div>}
           </div>
         </div>
-        <div className="rounded-[12px] border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+        <div className="rounded-xl border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.6px] text-[#45464d]">Avg Confidence</div>
           <div className="mt-4 text-[48px] font-bold tracking-[-0.96px] text-[#0b1c30]">
-            {isLoading ? <div className="h-12 w-24 animate-pulse rounded bg-slate-200" /> : summaryMetrics.avgConfidence}
+            {isLoading ? <div className="h-12 w-24 animate-pulse rounded-lg bg-slate-200" /> : summaryMetrics.avgConfidence}
           </div>
         </div>
-        <div className="rounded-[12px] border-l-4 border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
+        <div className="rounded-xl border border-[#c6c6cd] bg-white p-6 shadow-[0_1px_1px_rgba(0,0,0,0.05)]">
           <div className="text-[12px] font-semibold uppercase tracking-[0.6px] text-[#45464d]">Human Review Required</div>
           <div className="mt-4 flex items-end justify-between">
             <div className="text-[48px] font-bold tracking-[-0.96px] text-[#0b1c30]">
-              {isLoading ? <div className="h-12 w-16 animate-pulse rounded bg-slate-200" /> : summaryMetrics.needsReviewCount}
+              {isLoading ? <div className="h-12 w-16 animate-pulse rounded-lg bg-slate-200" /> : summaryMetrics.needsReviewCount}
             </div>
-            {!isLoading && <div className="pb-1 text-[14px] font-semibold text-[#ba1a1a]">Attention Needed</div>}
+            {!isLoading && <div className="pb-1 text-[14px] font-semibold text-rose-700">Attention Needed</div>}
           </div>
         </div>
       </div>
 
-      <div className="mt-8 overflow-hidden rounded-[12px] border border-[#c6c6cd] bg-white shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
+      <div className="mt-8 overflow-hidden rounded-xl border border-[#c6c6cd] bg-white shadow-[0_1px_2px_0_rgba(0,0,0,0.05)]">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[#c6c6cd]">
             <caption className="sr-only">Reports dashboard table with report status, trust score, and export actions</caption>
@@ -698,20 +731,20 @@ export default function ReportsDashboard({
               {isLoading ? (
                 Array.from({ length: 3 }).map((_, idx) => (
                   <tr key={`skeleton-row-${idx}`} className="animate-pulse align-middle">
-                    <td className="px-6 py-5"><div className="h-4 w-20 rounded bg-slate-200" /></td>
-                    <td className="px-6 py-5"><div className="h-4 w-32 rounded bg-slate-200" /></td>
-                    <td className="px-6 py-5"><div className="h-4 w-24 rounded bg-slate-200" /></td>
-                    <td className="px-6 py-5"><div className="h-4 w-24 rounded bg-slate-200" /></td>
+                    <td className="px-6 py-5"><div className="h-4 w-20 rounded-lg bg-slate-200" /></td>
+                    <td className="px-6 py-5"><div className="h-4 w-32 rounded-lg bg-slate-200" /></td>
+                    <td className="px-6 py-5"><div className="h-4 w-24 rounded-lg bg-slate-200" /></td>
+                    <td className="px-6 py-5"><div className="h-4 w-24 rounded-lg bg-slate-200" /></td>
                     <td className="px-6 py-5"><div className="h-8 w-16 rounded-full bg-slate-200" /></td>
-                    <td className="px-6 py-5"><div className="h-4 w-12 rounded bg-slate-200" /></td>
+                    <td className="px-6 py-5"><div className="h-4 w-12 rounded-lg bg-slate-200" /></td>
                     <td className="px-6 py-5"><div className="h-6 w-24 rounded-full bg-slate-200" /></td>
-                    <td className="px-6 py-5"><div className="h-8 w-16 rounded bg-slate-200" /></td>
+                    <td className="px-6 py-5"><div className="h-8 w-16 rounded-lg bg-slate-200" /></td>
                   </tr>
                 ))
               ) : visibleRows.length > 0 ? (
                 visibleRows.map((row) => (
                   <tr key={row.id} className="align-middle hover:bg-slate-50/50">
-                    <td className="px-6 py-5 text-[16px] font-semibold text-slate-900">{row.id}</td>
+                    <td className="px-6 py-5 text-[16px] font-semibold text-[#0b1c30]">{row.id}</td>
                     <td className="px-6 py-5">
                       <div className="flex items-center gap-3">
                         <div className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-[12px] text-slate-700">{row.icon || '⬢'}</div>
@@ -758,7 +791,7 @@ export default function ReportsDashboard({
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" className="px-6 py-12 text-center text-sm text-slate-500">
+                  <td colSpan="8" className="px-6 py-12 text-center text-sm text-[#45464d]">
                     No reports found matching the selected filters.
                   </td>
                 </tr>
@@ -769,7 +802,7 @@ export default function ReportsDashboard({
         <div className="flex items-center justify-between border-t border-[#c6c6cd] bg-[#eff4ff] px-6 py-4 text-[14px] text-[#45464d]">
           <span>Showing {showingStart}-{showingEnd} of {filteredRows.length} loaded reports</span>
           <div className="flex items-center gap-2">
-            <button type="button" aria-label="Go to previous page" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1 || isLoading} className="rounded border border-[#c6c6cd] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0b1c30] transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2">
+            <button type="button" aria-label="Go to previous page" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safeCurrentPage === 1 || isLoading} className="rounded-lg border border-[#c6c6cd] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0b1c30] transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2">
               Previous
             </button>
             {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
@@ -779,12 +812,12 @@ export default function ReportsDashboard({
                 onClick={() => setCurrentPage(pageNumber)}
                 disabled={isLoading}
                 aria-label={`Go to page ${pageNumber}`}
-                className={`rounded border px-3 py-1.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 ${safeCurrentPage === pageNumber ? 'border-slate-900 bg-slate-950 text-white' : 'border-[#c6c6cd] bg-white text-[#0b1c30]'}`}
+                className={`rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2 ${safeCurrentPage === pageNumber ? 'border-slate-900 bg-slate-950 text-white' : 'border-[#c6c6cd] bg-white text-[#0b1c30]'}`}
               >
                 {pageNumber}
               </button>
             ))}
-            <button type="button" aria-label="Go to next page" onClick={() => setCurrentPage((page) => Math.min(page + 1, pageCount))} disabled={safeCurrentPage === pageCount || isLoading} className="rounded border border-[#c6c6cd] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0b1c30] transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2">
+            <button type="button" aria-label="Go to next page" onClick={() => setCurrentPage((page) => Math.min(page + 1, pageCount))} disabled={safeCurrentPage === pageCount || isLoading} className="rounded-lg border border-[#c6c6cd] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#0b1c30] transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2">
               Next
             </button>
           </div>
@@ -805,7 +838,10 @@ export default function ReportsDashboard({
               <span>Downloading...</span>
             </>
           ) : (
-            <span>Download JSON</span>
+            <>
+              <DownloadIcon />
+              <span>Download JSON</span>
+            </>
           )}
         </button>
         <button
@@ -821,7 +857,10 @@ export default function ReportsDashboard({
               <span>Exporting...</span>
             </>
           ) : (
-            <span>Export PDF</span>
+            <>
+              <DocumentIcon />
+              <span>Export PDF</span>
+            </>
           )}
         </button>
       </div>

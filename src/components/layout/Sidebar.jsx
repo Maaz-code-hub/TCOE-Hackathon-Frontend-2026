@@ -51,15 +51,15 @@ export default function Sidebar() {
 
   return (
     <aside className="sticky top-0 flex h-screen w-[280px] shrink-0 flex-col border-r border-[#c6c6cd] bg-[#f8f9ff] px-4 py-6">
-      <div className="flex items-center gap-3 px-3 pt-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950">
+      <Link to="/" className="flex items-center gap-3 px-3 pt-2 group transition-opacity hover:opacity-90">
+        <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 transition-transform group-hover:scale-105">
           <div className="h-5 w-4 rounded-sm border border-white/80" />
         </div>
         <div>
-          <div className="text-[16px] font-semibold text-[#0b1c30]">SENTIN-AI</div>
+          <div className="text-[16px] font-semibold text-[#0b1c30] group-hover:text-primary transition-colors">SENTIN-AI</div>
           <div className="text-[12px] text-[#45464d]">The Trusted Intelligence Engine</div>
         </div>
-      </div>
+      </Link>
 
       <nav className="mt-8 space-y-1.5 px-2">
         {navItems.map((item) => {
