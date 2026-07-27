@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { generatePDF as exportPdf } from '../../utils/exportPdf';
-import mapImage from '../../assets/world-map-heatmap.png';
+import IndiaMapSVG from '../../components/IndiaMapSVG';
 
 function BellIcon() {
   return (
@@ -246,8 +246,8 @@ export default function ExecutiveDashboard() {
                   type="button"
                   onClick={() => setTimeRange(period)}
                   className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-all ${timeRange === period
-                      ? 'bg-slate-950 text-white shadow-sm'
-                      : 'text-[#45464d] hover:bg-slate-200 hover:text-[#0b1c30]'
+                    ? 'bg-slate-950 text-white shadow-sm'
+                    : 'text-[#45464d] hover:bg-slate-200 hover:text-[#0b1c30]'
                     }`}
                 >
                   {period}
@@ -318,12 +318,12 @@ export default function ExecutiveDashboard() {
           ))}
         </section>
 
-        {/* Global Asset Map & Intelligence Alerts */}
+        {/* Regional Subcontinent Asset Map & Intelligence Alerts */}
         <section className="grid gap-6 lg:grid-cols-[1.7fr_0.8fr]">
-          {/* Global Monitored Assets Map Widget */}
-          <div className="overflow-hidden rounded-2xl border border-[#c6c6cd] bg-white shadow-sm flex flex-col justify-between">
-            <div className="flex flex-wrap items-center justify-between border-b border-[#c6c6cd] bg-[#eff4ff] px-6 py-4">
-              <div className="text-[16px] font-semibold text-[#0b1c30]">Global Monitored Assets</div>
+          {/* Regional Subcontinent Monitored Assets Map Widget */}
+          <div className="overflow-hidden rounded-2xl border border-[#c6c6cd] bg-white shadow-sm flex flex-col h-full">
+            <div className="flex flex-wrap items-center justify-between border-b border-[#c6c6cd] bg-[#eff4ff] px-6 py-4 shrink-0">
+              <div className="text-[16px] font-semibold text-[#0b1c30]">Regional Subcontinent Monitored Assets</div>
               <div className="flex items-center gap-3 text-[12px] text-[#45464d]">
                 <button
                   type="button"
@@ -341,40 +341,10 @@ export default function ExecutiveDashboard() {
                 </button>
               </div>
             </div>
-            <div className="relative h-[420px] bg-[#f1f5f9] overflow-hidden">
-              <img
-                src={mapImage}
-                alt="Global Intelligence Map"
-                className="absolute inset-0 h-full w-full object-cover opacity-95 transition-all hover:scale-105 duration-700"
-              />
 
-              {/* Asset Badge Overlay */}
-              <div
-                onClick={() => setSelectedAsset({ name: 'EOS-7', status: 'Operational', pass: 'Sector 7-G', throughput: '72%' })}
-                className="absolute bottom-4 left-4 max-w-[240px] cursor-pointer rounded-2xl border border-[#c6c6cd] bg-white/90 p-4 shadow-lg backdrop-blur transition-all hover:border-slate-950"
-              >
-                <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#45464d]">ACTIVE SATELLITE FEED</div>
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="h-3 w-3 rounded-full bg-emerald-500 animate-ping" />
-                  <div>
-                    <div className="text-[16px] font-bold text-[#0b1c30]">EOS-7</div>
-                    <div className="text-[13px] text-[#45464d]">Operational • Orbital Pass Active</div>
-                  </div>
-                </div>
-                <div className="mt-3 h-1.5 w-full rounded-full bg-[#dce9ff]">
-                  <div className="h-full w-[72%] rounded-full bg-slate-950" />
-                </div>
-              </div>
-
-              {/* Interactive Anomaly Pin */}
-              <button
-                type="button"
-                onClick={() => setSelectedAsset({ name: 'Sensor Node-47', status: 'Signal Attenuation / Drift', pass: 'Sector 7-G Ground Mesh', throughput: '32%' })}
-                title="Inspect Anomaly Pin Node-47"
-                className="absolute right-12 top-24 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-amber-400 shadow-xl ring-4 ring-amber-200 transition-transform hover:scale-125"
-              >
-                <span className="h-3 w-3 rounded-full bg-rose-700 animate-pulse" />
-              </button>
+            {/* Interactive India Subcontinent Leaflet Map Component */}
+            <div className="relative flex-1 w-full min-h-[440px] bg-slate-100 overflow-hidden">
+              <IndiaMapSVG mapLayer={mapLayer} onSelectAsset={setSelectedAsset} />
             </div>
           </div>
 
