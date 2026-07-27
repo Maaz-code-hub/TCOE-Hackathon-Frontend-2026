@@ -1,12 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { generatePDF as exportPdf } from '../../utils/exportPdf';
 import IndiaMapSVG from '../../components/IndiaMapSVG';
 
-function BellIcon() {
+function AlertIcon() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
-      <path d="M15 17H5a2 2 0 0 1-2-2V14a4 4 0 0 1 4-4V8a4 4 0 1 1 8 0v2a4 4 0 0 1 4 4v1a2 2 0 0 1-2 2h-4Z" />
-      <path d="M10 19a2 2 0 0 0 4 0" />
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-6 w-6 text-rose-600 animate-pulse">
+      <path fillRule="evenodd" d="M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd" />
     </svg>
   );
 }
@@ -118,6 +117,21 @@ export default function ExecutiveDashboard() {
   const [mapLayer, setMapLayer] = useState('ALL'); // 'ALL', 'VALIDATED', 'ANOMALY'
   const [toast, setToast] = useState(null);
 
+  // Keyboard Escape Handler for Modals & Toasts
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedAsset(null);
+        setSelectedSource(null);
+        setSelectedPipelineStep(null);
+        setToast(null);
+        setExportError(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   // Dynamic KPI Data & Active Alert Breakdown calculation
   const activeAlerts = useMemo(() => alerts.filter((a) => a.status === 'ACTIVE'), [alerts]);
 
@@ -135,7 +149,7 @@ export default function ExecutiveDashboard() {
         { title: 'CONNECTED DATA SOURCES', value: '1,210', trend: '+4 this week', icon: <ChipIcon /> },
         { title: 'AVERAGE TRUST SCORE', value: '95.1%', trend: '+1.2%', icon: <ShieldIcon />, accent: 'text-emerald-600' },
         { title: 'CONFIDENCE INDEX', value: '0.92', trend: 'Optimal baseline', icon: <SparkIcon /> },
-        { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <BellIcon /> },
+        { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <AlertIcon /> },
       ];
     }
     if (timeRange === '90D') {
@@ -143,7 +157,7 @@ export default function ExecutiveDashboard() {
         { title: 'CONNECTED DATA SOURCES', value: '1,450', trend: '+48 this quarter', icon: <ChipIcon /> },
         { title: 'AVERAGE TRUST SCORE', value: '92.8%', trend: '-0.6%', icon: <ShieldIcon />, accent: 'text-emerald-600' },
         { title: 'CONFIDENCE INDEX', value: '0.86', trend: 'Stable baseline', icon: <SparkIcon /> },
-        { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <BellIcon /> },
+        { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <AlertIcon /> },
       ];
     }
     if (timeRange === 'YTD') {
@@ -151,7 +165,7 @@ export default function ExecutiveDashboard() {
         { title: 'CONNECTED DATA SOURCES', value: '1,890', trend: '+210 YTD', icon: <ChipIcon /> },
         { title: 'AVERAGE TRUST SCORE', value: '93.5%', trend: '+3.1% YTD', icon: <ShieldIcon />, accent: 'text-emerald-600' },
         { title: 'CONFIDENCE INDEX', value: '0.88', trend: 'High baseline', icon: <SparkIcon /> },
-        { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <BellIcon /> },
+        { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <AlertIcon /> },
       ];
     }
     // Default 30D
@@ -159,7 +173,7 @@ export default function ExecutiveDashboard() {
       { title: 'CONNECTED DATA SOURCES', value: '1,284', trend: '+12 this week', icon: <ChipIcon /> },
       { title: 'AVERAGE TRUST SCORE', value: '94.2%', trend: '+2.4%', icon: <ShieldIcon />, accent: 'text-emerald-600' },
       { title: 'CONFIDENCE INDEX', value: '0.89', trend: 'Stable baseline', icon: <SparkIcon /> },
-      { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <BellIcon /> },
+      { title: 'ACTIVE ALERTS', value: `${alertBreakdown.total}`, breakdown: alertBreakdown, icon: <AlertIcon /> },
     ];
   }, [timeRange, alertBreakdown]);
 
@@ -214,7 +228,7 @@ export default function ExecutiveDashboard() {
         <div className="fixed top-6 right-6 z-50 flex items-center gap-3 rounded-xl border border-slate-900 bg-slate-950 px-5 py-3 text-sm text-white shadow-2xl animate-in slide-in-from-top-5">
           <span className="text-emerald-400 font-bold">✓</span>
           <span className="font-medium">{toast.message}</span>
-          <button type="button" onClick={() => setToast(null)} className="ml-3 text-slate-400 hover:text-white">✕</button>
+          <button type="button" aria-label="Dismiss notification" onClick={() => setToast(null)} className="ml-3 text-slate-400 hover:text-white">✕</button>
         </div>
       )}
 
@@ -226,7 +240,7 @@ export default function ExecutiveDashboard() {
               <span className="font-semibold">Export Error:</span>
               <span>{exportError}</span>
             </div>
-            <button type="button" onClick={() => setExportError(null)} className="rounded p-1 text-rose-600 hover:bg-rose-100">✕</button>
+            <button type="button" aria-label="Dismiss export error" onClick={() => setExportError(null)} className="rounded p-1 text-rose-600 hover:bg-rose-100">✕</button>
           </div>
         )}
 
@@ -239,11 +253,13 @@ export default function ExecutiveDashboard() {
 
           <div className="flex flex-wrap items-center gap-3">
             {/* Period Switcher Tabs */}
-            <div className="flex items-center gap-1 rounded-xl border border-[#c6c6cd] bg-[#f8fafc] p-1 shadow-sm">
+            <div className="flex items-center gap-1 rounded-xl border border-[#c6c6cd] bg-[#f8fafc] p-1 shadow-sm" role="tablist" aria-label="Select timeframe period">
               {['7D', '30D', '90D', 'YTD'].map((period) => (
                 <button
                   key={period}
                   type="button"
+                  role="tab"
+                  aria-selected={timeRange === period}
                   onClick={() => setTimeRange(period)}
                   className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-all ${timeRange === period
                     ? 'bg-slate-950 text-white shadow-sm'
@@ -259,6 +275,7 @@ export default function ExecutiveDashboard() {
               type="button"
               disabled={isExporting}
               onClick={handleExportPDF}
+              aria-label="Export dashboard to PDF"
               className="flex items-center gap-2 rounded-xl border border-[#c6c6cd] bg-white px-4 py-2.5 text-[12px] font-semibold uppercase tracking-[0.6px] text-[#0b1c30] hover:bg-slate-50 disabled:opacity-60 transition-colors shadow-sm"
             >
               {isExporting ? (
@@ -279,12 +296,12 @@ export default function ExecutiveDashboard() {
         {/* KPI Cards Grid */}
         <section className="grid gap-4 md:grid-cols-4">
           {kpis.map((item, index) => (
-            <div key={item.title} className={`rounded-2xl border border-[#c6c6cd] bg-white p-5 shadow-[0_1px_1.5px_rgba(15,23,42,0.08)] transition-all hover:shadow-md ${index === 3 ? 'bg-slate-950 text-white' : ''}`}>
+            <div key={item.title} className="rounded-2xl border border-[#c6c6cd] bg-white p-5 shadow-[0_1px_1.5px_rgba(15,23,42,0.08)] transition-all hover:shadow-md">
               <div className="flex items-start justify-between">
                 <div className={`text-[12px] font-semibold uppercase tracking-[0.65px] ${index === 3 ? 'text-[#7c839b]' : 'text-[#45464d]'}`}>
                   {item.title}
                 </div>
-                <div className={`shrink-0 ${index === 3 ? 'text-white' : 'text-slate-700'}`}>{item.icon}</div>
+                <div className="shrink-0 text-slate-700">{item.icon}</div>
               </div>
 
               {index === 3 ? (
@@ -361,6 +378,7 @@ export default function ExecutiveDashboard() {
                   id="alert-severity-filter"
                   value={alertFilter}
                   onChange={(e) => setAlertFilter(e.target.value)}
+                  aria-label="Filter intelligence alerts by severity"
                   className="rounded-lg border border-[#c6c6cd] bg-white px-3 py-1 text-[12px] font-semibold text-[#0b1c30] shadow-sm focus:border-slate-950 focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">All Severities</option>
@@ -381,6 +399,7 @@ export default function ExecutiveDashboard() {
                         <button
                           type="button"
                           onClick={() => handleDismissAlert(alert.id)}
+                          aria-label="Acknowledge and archive alert"
                           title="Acknowledge & Archive Alert"
                           className="shrink-0 rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-800"
                         >
@@ -393,7 +412,7 @@ export default function ExecutiveDashboard() {
                         <button
                           type="button"
                           onClick={() => handleDismissAlert(alert.id)}
-                          className="text-slate-900 underline hover:text-slate-700"
+                          className="text-slate-900 underline hover:text-slate-700 font-bold"
                         >
                           Acknowledge
                         </button>
@@ -539,14 +558,20 @@ export default function ExecutiveDashboard() {
 
         {/* Modal Inspection for Assets, Sources, or Pipeline Steps */}
         {(selectedAsset || selectedSource || selectedPipelineStep) && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm p-4 animate-in fade-in-50">
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-sm p-4 animate-in fade-in-50"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+          >
             <div className="w-full max-w-lg rounded-2xl border border-[#c6c6cd] bg-white p-6 shadow-2xl animate-in zoom-in-95">
               <div className="flex items-start justify-between border-b border-[#c6c6cd] pb-4">
-                <h3 className="text-[18px] font-bold text-[#0b1c30]">
+                <h3 id="modal-title" className="text-[18px] font-bold text-[#0b1c30]">
                   {selectedAsset?.name || selectedSource?.name || selectedPipelineStep?.title}
                 </h3>
                 <button
                   type="button"
+                  aria-label="Close modal window"
                   onClick={() => {
                     setSelectedAsset(null);
                     setSelectedSource(null);
